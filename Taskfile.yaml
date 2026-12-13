@@ -12,6 +12,9 @@ includes:
   k3d:
     taskfile: ./k3d/Taskfile.yaml
     dir: ./k3d
+  network:
+    taskfile: ./network/Taskfile.yaml
+    dir: ./network
 
 vars:
   GREETING: Hello, world!

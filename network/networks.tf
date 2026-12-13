@@ -19,7 +19,7 @@ locals {
       reserve_first     = 6
       internet_access   = true
       network_isolation = false
-      firewall_zone_id  = data.unifi_firewall_zone.internal.id
+      firewall_zone_id  = unifi_firewall_zone.internal_untrusted.id
     }
     Management = {
       vlan              = 1
