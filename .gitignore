@@ -4,3 +4,10 @@
 charts/
 kubeconfig
 apps-temp
+
+# Terraform
+.terraform/
+*.tfstate*
+*.tfvars
+!*.tfvars.example
+crash.log

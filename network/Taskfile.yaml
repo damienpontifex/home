@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+silent: true
+
+vars:
+  GREETING: Hello, world!
+
+tasks:
+  default:
+    desc: List available tasks
+    silent: true
+    cmds:
+      - task --list
+
+  fmt:
+    cmds:
+      - terraform fmt
+
+  watch-fmt:
+    cmds:
+      - watchexec --exts .tf -- terraform fmt
+
+  plan:
+    env:
+      # Set originally with `security add-generic-password -a "$USER" -s UNIFI_API_KEY -U -w $(pbpaste)`
+      UNIFI_API_KEY:
+        sh: security find-generic-password -a "$USER" -s UNIFI_API_KEY -gw
+    cmds:
+      - terraform plan
+
+  apply:
+    env:
+      # Set originally with `security add-generic-password -a "$USER" -s UNIFI_API_KEY -U -w $(pbpaste)`
+      UNIFI_API_KEY:
+        sh: security find-generic-password -a "$USER" -s UNIFI_API_KEY -gw
+    cmds:
+      - terraform apply

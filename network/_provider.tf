@@ -1,0 +1,15 @@
+terraform {
+  required_version = "1.17.2"
+
+  required_providers {
+    unifi = {
+      source  = "ubiquiti-community/unifi"
+      version = "~> 0.70.1"
+    }
+  }
+}
+
+// Provide `UNIFI_API_KEY` env variable from GUI at <api_url>/network/default/integrations
+provider "unifi" {
+  api_url = "https://unifi.pontifex.dev"
+}
