@@ -15,6 +15,9 @@ includes:
   network:
     taskfile: ./network/Taskfile.yaml
     dir: ./network
+  lab:
+    taskfile: ./lab/clusters/local/Taskfile.yaml
+    dir: ./lab/clusters/local
 
 vars:
   GREETING: Hello, world!
