@@ -4,10 +4,10 @@ kind: Kustomization
 resources:
   - ../../apps/cilium
   - ../../apps/cilium-resources
-  # - ../namespaces.yaml
+  - ../namespaces.yaml
+  - ../../apps/grafana
   # - ../../apps/prometheus-crds
   # - ../../apps/opentelemetry-collector
   # - ../../apps/loki
   # - ../../apps/prometheus
-  # - ../../apps/grafana
   # - ../../apps/rustfs
