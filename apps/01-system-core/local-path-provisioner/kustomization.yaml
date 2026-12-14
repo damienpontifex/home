@@ -18,7 +18,7 @@ patches:
 helmCharts:
   - name: local-path-provisioner
     repo: oci://ghcr.io/rancher/local-path-provisioner/charts
-    version: 0.0.38
+    version: 0.0.39
     namespace: local-path-provisioner
     releaseName: local-path-provisioner
     valuesFile: local-path-provisioner.values.yaml
