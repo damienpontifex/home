@@ -42,3 +42,8 @@ import {
   to = unifi_firewall_policy.allow_internal_to_untrusted_zone
   id = "76cdeabf-bc50-49dd-99e0-772bbb1d3d97"
 }
+
+import {
+  to = unifi_content_filter.ad_block
+  id = "6f5747bf-0bc5-4d72-83cf-33267496356b"
+}
