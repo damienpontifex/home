@@ -47,3 +47,23 @@ import {
   to = unifi_content_filter.ad_block
   id = "6f5747bf-0bc5-4d72-83cf-33267496356b"
 }
+
+import {
+  to = unifi_setting.dpi
+  id = "default:dpi"
+}
+
+import {
+  to = unifi_setting.ips
+  id = "default:ips"
+}
+
+import {
+  to = unifi_setting.encrypted_dns
+  id = "default:doh"
+}
+
+import {
+  to = unifi_setting.region_blocking
+  id = "default:usg_geo"
+}

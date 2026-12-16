@@ -70,9 +70,9 @@ resource "unifi_network" "this" {
       interface             = "wan"
     }
   }
-  name         = each.key
-  subnet       = "${cidrhost(each.value.cidr, 1)}/24"
-  vlan         = each.value.vlan != 1 ? each.value.vlan : null
+  name   = each.key
+  subnet = "${cidrhost(each.value.cidr, 1)}/24"
+  vlan   = each.value.vlan != 1 ? each.value.vlan : null
 }
 
 resource "unifi_wan" "primary" {
