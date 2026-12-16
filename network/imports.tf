@@ -48,6 +48,8 @@ import {
   id = "6f5747bf-0bc5-4d72-83cf-33267496356b"
 }
 
+# When loading portal, look in web inspector -> network -> setting request
+# Use the "<site>:<key>" for each setting
 import {
   to = unifi_setting.dpi
   id = "default:dpi"
@@ -66,4 +68,24 @@ import {
 import {
   to = unifi_setting.region_blocking
   id = "default:usg_geo"
+}
+
+import {
+  to = unifi_setting.wired_site
+  id = "default:connectivity"
+}
+
+import {
+  to = unifi_setting.speedtest
+  id = "default:auto_speedtest"
+}
+
+# import {
+#   to = unifi_setting.radio_ai
+#   id = "default:radio_ai"
+# }
+
+import {
+  to = unifi_setting.mgmt
+  id = "default:mgmt"
 }
