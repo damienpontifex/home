@@ -2,23 +2,6 @@ locals {
   site_cidr = "10.1.0.0/16"
 
   vlans = {
-    CCTV = {
-      vlan             = 30
-      reserve_first    = 50
-      firewall_zone_id = unifi_firewall_zone.internal_untrusted.id
-    }
-    IoT = {
-      vlan             = 40
-      reserve_first    = 50
-      internet_access  = true
-      firewall_zone_id = unifi_firewall_zone.internal_untrusted.id
-    }
-    Kubernetes = {
-      vlan             = 100
-      reserve_first    = 6
-      internet_access  = true
-      firewall_zone_id = unifi_firewall_zone.internal_untrusted.id
-    }
     Management = {
       vlan              = 1
       reserve_first     = 50
@@ -39,6 +22,23 @@ locals {
       internet_access   = true
       network_isolation = false # Disabled as in the hotspot zone and get 400 if trying to enable it
       firewall_zone_id  = data.unifi_firewall_zone.hotspot.id
+    }
+    CCTV = {
+      vlan             = 30
+      reserve_first    = 50
+      firewall_zone_id = unifi_firewall_zone.internal_untrusted.id
+    }
+    IoT = {
+      vlan             = 40
+      reserve_first    = 50
+      internet_access  = true
+      firewall_zone_id = unifi_firewall_zone.internal_untrusted.id
+    }
+    Kubernetes = {
+      vlan             = 100
+      reserve_first    = 6
+      internet_access  = true
+      firewall_zone_id = unifi_firewall_zone.internal_untrusted.id
     }
   }
 
