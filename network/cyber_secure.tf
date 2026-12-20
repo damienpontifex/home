@@ -48,7 +48,13 @@ resource "unifi_setting" "ips" {
     enabled_networks                        = [for network in unifi_network.this : network.id]
     memory_optimized                        = true
     content_filtering_blocking_page_enabled = true
-    honeypot_enabled                        = false
+    honeypot_enabled                        = true
+
+    honeypot = [for network in unifi_network.this : {
+      network_id = network.id
+      ip_address = cidrhost(network.subnet, 254)
+      version    = "v4"
+    }]
   }
 }
 

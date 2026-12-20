@@ -29,7 +29,7 @@ import {
 }
 
 import {
-  to = unifi_network.this["Pontifex Guest"]
+  to = unifi_network.this["Guest"]
   id = "name=Pontifex Guest"
 }
 

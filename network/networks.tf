@@ -8,18 +8,16 @@ locals {
       firewall_zone_id = unifi_firewall_zone.internal_untrusted.id
     }
     IoT = {
-      vlan              = 40
-      reserve_first     = 50
-      internet_access   = true
-      network_isolation = false
-      firewall_zone_id  = unifi_firewall_zone.internal_untrusted.id
+      vlan             = 40
+      reserve_first    = 50
+      internet_access  = true
+      firewall_zone_id = unifi_firewall_zone.internal_untrusted.id
     }
     Kubernetes = {
-      vlan              = 100
-      reserve_first     = 6
-      internet_access   = true
-      network_isolation = false
-      firewall_zone_id  = unifi_firewall_zone.internal_untrusted.id
+      vlan             = 100
+      reserve_first    = 6
+      internet_access  = true
+      firewall_zone_id = unifi_firewall_zone.internal_untrusted.id
     }
     Management = {
       vlan              = 1
@@ -35,11 +33,11 @@ locals {
       network_isolation = false
       firewall_zone_id  = data.unifi_firewall_zone.internal.id
     }
-    "Pontifex Guest" = {
+    "Guest" = {
       vlan              = 20
       reserve_first     = 6
       internet_access   = true
-      network_isolation = false
+      network_isolation = false # Disabled as in the hotspot zone and get 400 if trying to enable it
       firewall_zone_id  = data.unifi_firewall_zone.hotspot.id
     }
   }
@@ -59,7 +57,8 @@ resource "unifi_network" "this" {
   network_isolation = lookup(each.value, "network_isolation", true)
   dhcp_server = {
     start = each.value.has_dhcp_reservation ? cidrhost(each.value.cidr, each.value.reserve_first) : null
-    stop  = each.value.has_dhcp_reservation ? cidrhost(each.value.cidr, 254) : null
+    # Reserve 254 for honeypot address
+    stop = each.value.has_dhcp_reservation ? cidrhost(each.value.cidr, 253) : null
   }
   firewall_zone_id = lookup(each.value, "firewall_zone_id", null)
   ipv6 = {
