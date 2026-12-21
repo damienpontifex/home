@@ -2,12 +2,17 @@ locals {
   site_cidr = "10.1.0.0/16"
 
   vlans = {
-    Management = {
+    # Default untagged network
+    # catches anything not yet configured with port profile/automation
+    # Gateway reachable for adoption
+    Quarantine = {
       vlan              = 1
-      reserve_first     = 50
-      internet_access   = true
-      network_isolation = false
-      firewall_zone_id  = data.unifi_firewall_zone.internal.id
+      firewall_zone_id  = unifi_firewall_zone.quarantine.id
+    }
+    Management = {
+      vlan = 2
+      internet_access   = true # Firmware updates
+      firewall_zone_id = unifi_firewall_zone.management.id
     }
     Pontifex = {
       vlan              = 10
@@ -26,19 +31,19 @@ locals {
     CCTV = {
       vlan             = 30
       reserve_first    = 50
-      firewall_zone_id = unifi_firewall_zone.internal_untrusted.id
+      firewall_zone_id = unifi_firewall_zone.untrusted_no_internet.id
     }
     IoT = {
       vlan             = 40
       reserve_first    = 50
       internet_access  = true
-      firewall_zone_id = unifi_firewall_zone.internal_untrusted.id
+      firewall_zone_id = unifi_firewall_zone.untrusted_with_internet.id
     }
     Kubernetes = {
       vlan             = 100
       reserve_first    = 6
       internet_access  = true
-      firewall_zone_id = unifi_firewall_zone.internal_untrusted.id
+      firewall_zone_id = unifi_firewall_zone.untrusted_with_internet.id
     }
   }
 

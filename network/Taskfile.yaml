@@ -28,7 +28,7 @@ tasks:
       UNIFI_API_KEY:
         sh: security find-generic-password -a "$USER" -s UNIFI_API_KEY -gw
     cmds:
-      - terraform plan
+      - terraform plan {{.CLI_ARGS}}
 
   apply:
     env:
@@ -36,4 +36,4 @@ tasks:
       UNIFI_API_KEY:
         sh: security find-generic-password -a "$USER" -s UNIFI_API_KEY -gw
     cmds:
-      - terraform apply
+      - terraform apply {{.CLI_ARGS}}
