@@ -21,7 +21,7 @@ locals {
       network_isolation = false
       firewall_zone_id  = data.unifi_firewall_zone.internal.id
     }
-    "Guest" = {
+    Guest = {
       vlan              = 20
       reserve_first     = 6
       internet_access   = true
