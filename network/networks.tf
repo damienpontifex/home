@@ -33,9 +33,10 @@ locals {
       firewall_zone_id  = data.unifi_firewall_zone.hotspot.id
     }
     CCTV = {
-      vlan             = 30
-      reserve_first    = 50
-      firewall_zone_id = unifi_firewall_zone.untrusted_no_internet.id
+      vlan                = 30
+      reserve_first       = 50
+      firewall_zone_id    = unifi_firewall_zone.untrusted_no_internet.id
+      gateway_extra_ports = [7442, 7444, 7550, 7552] # UniFi protect
     }
     IoT = {
       vlan                = 40
