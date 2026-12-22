@@ -6,20 +6,24 @@ locals {
     # catches anything not yet configured with port profile/automation
     # Gateway reachable for adoption
     Quarantine = {
-      vlan              = 1
-      firewall_zone_id  = unifi_firewall_zone.quarantine.id
+      vlan                = 1
+      firewall_zone_id    = unifi_firewall_zone.quarantine.id
+      gateway_extra_ports = [8080, 3478, 10001] # adoption/inform
     }
     Management = {
-      vlan = 2
-      internet_access   = true # Firmware updates
-      firewall_zone_id = unifi_firewall_zone.management.id
+      vlan                = 2
+      internet_access     = true # Firmware updates
+      firewall_zone_id    = unifi_firewall_zone.management.id
+      gateway_extra_ports = [8080, 3478, 10001] # adoption/inform
     }
     Pontifex = {
-      vlan              = 10
-      reserve_first     = 20
-      internet_access   = true
-      network_isolation = false
-      firewall_zone_id  = data.unifi_firewall_zone.internal.id
+      vlan                = 10
+      reserve_first       = 20
+      internet_access     = true
+      network_isolation   = false
+      firewall_zone_id    = data.unifi_firewall_zone.internal.id
+      gateway_extra_ports = "full"
+      multicast_dns       = true
     }
     Guest = {
       vlan              = 20
@@ -34,16 +38,19 @@ locals {
       firewall_zone_id = unifi_firewall_zone.untrusted_no_internet.id
     }
     IoT = {
-      vlan             = 40
-      reserve_first    = 50
-      internet_access  = true
-      firewall_zone_id = unifi_firewall_zone.untrusted_with_internet.id
+      vlan                = 40
+      reserve_first       = 50
+      internet_access     = true
+      firewall_zone_id    = unifi_firewall_zone.untrusted_with_internet.id
+      multicast_dns       = true
+      gateway_extra_ports = [5353] # mDNS reflector
     }
     Kubernetes = {
-      vlan             = 100
-      reserve_first    = 6
-      internet_access  = true
-      firewall_zone_id = unifi_firewall_zone.untrusted_with_internet.id
+      vlan                = 100
+      reserve_first       = 6
+      internet_access     = true
+      firewall_zone_id    = unifi_firewall_zone.untrusted_with_internet.id
+      gateway_extra_ports = [179] # bgp
     }
   }
 
@@ -74,9 +81,10 @@ resource "unifi_network" "this" {
       interface             = "wan"
     }
   }
-  name   = each.key
-  subnet = "${cidrhost(each.value.cidr, 1)}/24"
-  vlan   = each.value.vlan != 1 ? each.value.vlan : null
+  name          = each.key
+  subnet        = "${cidrhost(each.value.cidr, 1)}/24"
+  vlan          = each.value.vlan != 1 ? each.value.vlan : null
+  multicast_dns = lookup(each.value, "multicast_dns", false)
 }
 
 resource "unifi_wan" "primary" {

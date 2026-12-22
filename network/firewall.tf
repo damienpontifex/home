@@ -14,8 +14,10 @@ resource "unifi_firewall_policy" "allow_internal_to_other_zones" {
     unifi_firewall_zone.untrusted_no_internet,
   ] : zone.name => { id = zone.id } }
 
-  name   = "Allow Internal ➝ ${each.key} zone"
-  action = "ALLOW"
+  name       = "Allow Internal zone ➝ ${each.key} zone"
+  action     = "ALLOW"
+  ip_version = "BOTH"
+  protocol   = "all"
   source = {
     matching_target    = "ANY"
     port_matching_type = "ANY"
@@ -26,39 +28,53 @@ resource "unifi_firewall_policy" "allow_internal_to_other_zones" {
     port_matching_type = "ANY"
     zone_id            = each.value.id
   }
+  create_allow_respond = true
   schedule = {
     mode = "ALWAYS"
   }
 }
 
-# locals {
-#   # TODO: Likely invert this so we apply to all...then allow personal device only to access
-#   gateway_filtered_zones = { for zone in [
-#     data.unifi_firewall_zone.hotspot,
-#     unifi_firewall_zone.untrusted_with_internet
-#   ] : zone.name => { id = zone.id } }
-# }
-# resource "unifi_firewall_policy" "block_gateway_access" {
-#   for_each = local.gateway_filtered_zones
+locals {
+  dns_port           = 53
+  dhcp_port          = 67
+  ntp_port           = 123
+  gateway_base_ports = [local.dns_port, local.dhcp_port, local.ntp_port]
+}
+resource "unifi_firewall_policy" "block_gateway_access" {
+  for_each = {
+    for k, v in local.networks : k => v
+    if lookup(v, "gateway_extra_ports", "restricted") != "full"
+  }
 
-#   name   = "Block ${each.key} to Management Interface"
-#   action = "BLOCK"
-#   ip_version = "BOTH"
+  name       = "Block ${each.key} network ➝ Gateway (except allowlist)"
+  action     = "BLOCK"
+  ip_version = "BOTH"
+  protocol   = "tcp_udp"
 
-#   source = {
-#     matching_target    = "ANY"
-#     port_matching_type = "ANY"
-#     zone_id            = each.value.id
-#   }
+  destination = {
+    zone_id              = data.unifi_firewall_zone.gateway.id
+    matching_target      = "ANY"
+    port_matching_type   = "SPECIFIC"
+    port                 = join(",", concat(local.gateway_base_ports, lookup(each.value, "gateway_extra_ports", [])))
+    match_opposite_ports = true
+  }
 
-#   destination = {
-#     matching_target    = "ANY"
-#     port_matching_type = "SPECIFIC"
-#     zone_id            = data.unifi_firewall_zone.gateway.id
-#     port               = "22,80,443"
-#   }
+  source = {
+    zone_id         = each.value.firewall_zone_id
+    matching_target = "NETWORK"
+    network_ids     = [unifi_network.this[each.key].id]
+  }
 
-#   schedule = {
-#     mode = "ALWAYS"
-#   }
-# }
+  schedule = {
+    mode = "ALWAYS"
+  }
+}
+
+resource "unifi_setting" "mdns" {
+  mdns = {
+    enabled_for             = "some"
+    enabled_for_network_ids = [for name, network in local.networks : unifi_network.this[name].id if lookup(network, "multicast_dns", false)]
+    mode                    = "custom"
+    predefined_services     = ["apple_airPlay", "matter_network", "homeKit"]
+  }
+}

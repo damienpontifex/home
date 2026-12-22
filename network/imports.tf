@@ -99,3 +99,8 @@ import {
   to = unifi_setting.mgmt
   id = "default:mgmt"
 }
+
+import {
+  to = unifi_setting.mdns
+  id = "default:mdns"
+}
