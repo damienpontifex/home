@@ -78,3 +78,32 @@ resource "unifi_setting" "mdns" {
     predefined_services     = ["apple_airPlay", "matter_network", "homeKit"]
   }
 }
+
+resource "unifi_firewall_policy" "no_internet" {
+  for_each = { for zone in [
+    unifi_firewall_zone.quarantine,
+    unifi_firewall_zone.untrusted_no_internet,
+  ] : zone.name => zone.id }
+
+  name       = "Block ${each.key} zone ➝ External"
+  action     = "BLOCK"
+  ip_version = "BOTH"
+  protocol   = "all"
+  logging    = true
+
+  source = {
+    zone_id            = each.value
+    matching_target    = "ANY"
+    port_matching_type = "ANY"
+  }
+
+  destination = {
+    zone_id            = data.unifi_firewall_zone.external.id
+    matching_target    = "ANY"
+    port_matching_type = "ANY"
+  }
+
+  schedule = {
+    mode = "ALWAYS"
+  }
+}
